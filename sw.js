@@ -1,4 +1,4 @@
-/* חברותא: service worker.
+/* בית מדרש בכיס: service worker.
    The app page itself: from the network when there is one (always the latest version), otherwise the
    saved copy. Everything else (Sefaria, Hebcal, the API) always goes to the network and is never cached here. */
 const CACHE = "chavruta-v2";
