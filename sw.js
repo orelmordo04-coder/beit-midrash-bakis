@@ -1,7 +1,7 @@
 /* בית מדרש בכיס: service worker.
    The app page itself: from the network when there is one (always the latest version), otherwise the
    saved copy. Everything else (Sefaria, Hebcal, the API) always goes to the network and is never cached here. */
-const CACHE = "chavruta-v2";
+const CACHE = "chavruta-v3";
 const SHELL = ["./chavruta.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./about.html",
                "./terms.html", "./privacy.html", "./accessibility.html"];
 
@@ -16,7 +16,9 @@ self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin || url.pathname.includes("/api/")) return;
   e.respondWith(
-    fetch(e.request)
+    // "no-cache": always ask the server if the page changed (a cheap check), so a new version shows at once
+    // even though GitHub Pages tells browsers they may keep a page for ten minutes
+    fetch(e.request, { cache: "no-cache" })
       .then(res => { if (res.ok) caches.open(CACHE).then(c => c.put(e.request, res.clone())); return res; })
       .catch(() => caches.match(e.request, { ignoreSearch: true }))
   );
